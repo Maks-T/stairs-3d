@@ -1,5 +1,6 @@
 import { STAIRS_NORMS, STEP_NODE } from './constants';
 import type { StairModule, StepPlan } from './types';
+import { t } from '../../src/i18n';
 
 const EPS = 0.01;
 
@@ -41,12 +42,18 @@ export function planSteps(m: StairModule, heightMm: number, hasRisers: boolean):
 
   if (!isValid) {
     const reason = stepHeightMm > maxStep
-      ? `выше предела ${fmt(maxStep)} мм` +
-        (boardLimit < STAIRS_NORMS.MAX_STEP_HEIGHT ? ` (предел сужен шириной доски ${m.boardWidth} мм)` : '')
-      : `ниже минимума ${fmt(minStep)} мм`;
+      ? t('warn.step_above_max', { max: fmt(maxStep) }) +
+        (boardLimit < STAIRS_NORMS.MAX_STEP_HEIGHT ? t('warn.step_board_limit', { boardWidth: m.boardWidth }) : '')
+      : t('warn.step_below_min', { min: fmt(minStep) });
     warnings.push(
-      `Высоту ${fmt(heightMm)} мм нельзя разделить на равные ступени ${fmt(minStep)}-${fmt(maxStep)} мм: ` +
-        `ближайший вариант ${chosen.n} ступ. по ${fmt(stepHeightMm)} мм, ${reason}.`
+      t('warn.step_height_invalid', {
+        height: fmt(heightMm),
+        min: fmt(minStep),
+        max: fmt(maxStep),
+        count: chosen.n,
+        stepHeight: fmt(stepHeightMm),
+        reason
+      })
     );
   }
 
@@ -54,7 +61,7 @@ export function planSteps(m: StairModule, heightMm: number, hasRisers: boolean):
   const blondel = 2 * stepHeightMm + m.treadDepth;
   if (isValid && (blondel < STAIRS_NORMS.BLONDEL_MIN || blondel > STAIRS_NORMS.BLONDEL_MAX)) {
     warnings.push(
-      `Удобство шага: 2h + b = ${Math.round(blondel)} мм при норме ${STAIRS_NORMS.BLONDEL_MIN}-${STAIRS_NORMS.BLONDEL_MAX} мм.`
+      t('warn.blondel', { value: Math.round(blondel), min: STAIRS_NORMS.BLONDEL_MIN, max: STAIRS_NORMS.BLONDEL_MAX })
     );
   }
 

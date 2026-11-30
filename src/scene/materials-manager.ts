@@ -1,4 +1,3 @@
-
 import * as THREE from 'three';
 import type { ViewMode } from '@/types/app';
 import { ATLAS_TEXTURE_PATH, ATLAS_UV_MAP } from './scene-config';
@@ -179,5 +178,3 @@ export class MaterialsManager {
     this.croppedTextureCache.clear();
   }
 }
-
-

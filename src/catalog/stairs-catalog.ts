@@ -1,5 +1,6 @@
 import rawCatalog from './stairs-catalog.json';
 import type { StairLayoutResult, StairSpec } from '@calculation/stairs';
+import { catalogItemName, t } from '@/i18n';
 
 export interface ProfileSpec {
   id: string;
@@ -56,15 +57,15 @@ const MAX_POST_PITCH_MM = 600;
 
 function pick<T extends { id: string }>(items: T[], id: string, label: string): T {
   const found = items.find((item) => item.id === id) ?? items[0];
-  if (!found) throw new Error(`Каталог пуст: ${label}`);
+  if (!found) throw new Error(t('error.catalog_empty', { label }));
   return found;
 }
 
 export function resolveSelection(ids: { profileId: string; treadId: string; claddingId: string }): CatalogSelection {
   return {
-    profile: pick(STAIRS_CATALOG.profiles, ids.profileId, 'профили'),
-    tread: pick(STAIRS_CATALOG.treads, ids.treadId, 'ступени'),
-    cladding: pick(STAIRS_CATALOG.claddings, ids.claddingId, 'доски обшивки')
+    profile: pick(STAIRS_CATALOG.profiles, ids.profileId, t('error.catalog_profiles')),
+    tread: pick(STAIRS_CATALOG.treads, ids.treadId, t('error.catalog_treads')),
+    cladding: pick(STAIRS_CATALOG.claddings, ids.claddingId, t('error.catalog_claddings'))
   };
 }
 
@@ -80,23 +81,24 @@ export function checkCatalogSelection(s: CatalogSelection, layout: StairLayoutRe
   const warnings: string[] = [];
   const { profile: p, tread } = s;
   const { module: m, totalWidth, totalHeight } = layout;
+  const profile = catalogItemName('profile', p.id, p.name);
 
   if (totalWidth > p.limits.maxWidthMm) {
-    warnings.push(`Ширина ${totalWidth} мм больше ориентира для ${p.name} (${p.limits.maxWidthMm} мм): нужен профиль крупнее или расчёт.`);
+    warnings.push(t('warn.catalog_width', { width: totalWidth, profile, limit: p.limits.maxWidthMm }));
   }
   if (totalHeight > p.limits.maxHeightMm) {
-    warnings.push(`Высота ${totalHeight} мм больше ориентира для ${p.name} (${p.limits.maxHeightMm} мм): нужен профиль крупнее или расчёт.`);
+    warnings.push(t('warn.catalog_height', { height: totalHeight, profile, limit: p.limits.maxHeightMm }));
   }
   if (m.clearSpan < MIN_CLEAR_SPAN_MM) {
-    warnings.push(`Просвет перемычки ${m.clearSpan} мм слишком мал для ${p.name} на ступени ${tread.depthMm} мм.`);
+    warnings.push(t('warn.catalog_clear_span', { span: m.clearSpan, profile, depth: tread.depthMm }));
   }
   if (m.postPitch > MAX_POST_PITCH_MM) {
-    warnings.push(`Шаг опор ${m.postPitch} мм велик для балок ${p.name}: проверьте прогиб расчётом.`);
+    warnings.push(t('warn.catalog_post_pitch', { pitch: m.postPitch, profile }));
   }
   const maxStock = Math.max(...tread.stockLengthsMm);
   const longest = Math.max(...layout.treads.map((t) => t.width));
   if (longest > maxStock) {
-    warnings.push(`Самая длинная ступень ${Math.round(longest)} мм длиннее доски ${maxStock} мм: потребуется стык.`);
+    warnings.push(t('warn.catalog_tread_joint', { length: Math.round(longest), stock: maxStock }));
   }
   return warnings;
 }

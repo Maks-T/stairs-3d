@@ -1,4 +1,3 @@
-
 import * as THREE from 'three';
 import type { BoxElement, StairLayoutResult } from '@calculation/stairs';
 import type { ViewMode } from '@/types/app';
@@ -210,5 +209,3 @@ export class BoardsBuilder {
     return boardsGroup;
   }
 }
-
-

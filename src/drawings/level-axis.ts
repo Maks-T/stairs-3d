@@ -1,5 +1,6 @@
 import { dimChain, type Entity } from 'cad-blueprint';
 import { L, type StairDrawing } from './stair-theme';
+import { t } from '@/i18n';
 
 /**
  * Ось высотных отметок: цепочка размеров между уровнями по вертикали `axisX` и отметки `0.000`, `+170`, …
@@ -14,7 +15,7 @@ export function levelAxis(d: StairDrawing, axisX: number, stepCount: number, ste
   const symbolX = axisX + d.a(8);
   for (let i = 0; i <= stepCount; i++) {
     const value = i === 0 ? '0.000' : `+${Math.round(i * stepHeight)}`;
-    out.push(...d.levelMark(startX(i), i * stepHeight, symbolX, value, `Уровень ${i}`));
+    out.push(...d.levelMark(startX(i), i * stepHeight, symbolX, value, t('drawing.level', { level: i })));
   }
   return out;
 }

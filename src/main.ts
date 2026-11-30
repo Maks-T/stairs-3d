@@ -6,12 +6,16 @@ import { DEFAULT_PARAMS } from './config/defaults';
 import { SceneManager } from './scene/scene-manager';
 import { ControlsUI } from './ui/controls-ui';
 import type { StairUserParams } from './types/app';
+import { getLocale, setLocale, t } from './i18n';
 
 let activeScene: SceneManager | null = null;
 
 function initStairsApp(): void {
   const root = document.querySelector('#dockview-root') as HTMLElement;
   if (!root) return;
+
+  // заголовок страницы и lang по текущей локали
+  setLocale(getLocale());
 
   let currentParams: StairUserParams = { ...DEFAULT_PARAMS };
   let sceneManager: SceneManager | null = null;
@@ -24,10 +28,10 @@ function initStairsApp(): void {
     activeScene = sceneManager;
     new ResizeObserver(() => sceneManager?.handleResize()).observe(controls.viewportContainer);
   } catch (error) {
-    console.error('3D недоступно:', error);
+    console.error(t('app.webgl_log'), error);
     sceneManager = null;
     controls.viewportContainer.innerHTML =
-      '<div style="padding:24px;color:#475569;font:14px sans-serif">3D-вид недоступен: браузер не создал WebGL-контекст. Закройте лишние вкладки с 3D или перезапустите браузер и обновите страницу. Чертежи, смета и раскрой работают.</div>';
+      `<div style="padding:24px;color:#475569;font:14px sans-serif">${t('app.webgl_unavailable')}</div>`;
   }
 
   function renderApp(params: StairUserParams): void {

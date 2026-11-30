@@ -3,6 +3,8 @@ import { dimLinear, line, type Entity } from 'cad-blueprint';
 import { DRAW, PAPER } from './drawing-style';
 import { levelAxis } from './level-axis';
 import { L, type StairDrawing } from './stair-theme';
+import { getFrontSectionLetter, sectionName } from './section-labels';
+import { t } from '@/i18n';
 
 type PrismKind = 'frame' | 'riser' | 'cladding' | 'tread';
 
@@ -120,5 +122,5 @@ export function buildSectionView(d: StairDrawing, layout: StairLayoutResult): En
   const axisX = maxX + a(16);
   out.push(...levelAxis(d, axisX, stepCount, stepHeight, (i) => (i === 0 ? maxX + a(1) : (levels.find((l) => l.level === i)?.maxX ?? maxX) + a(1))));
 
-  return d.withTitle(out.filter((e): e is Entity => e !== null), 'Разрез А-А (вид от стены)');
+  return d.withTitle(out.filter((e): e is Entity => e !== null), t('drawing.title.front', { section: sectionName(getFrontSectionLetter()) }));
 }

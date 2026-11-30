@@ -2,6 +2,7 @@
 import LinearCutter from 'linear-cutter';
 import { SAW_KERF_MM, type CutPart, type StairLayoutResult } from '@calculation/stairs';
 import type { CatalogSelection } from '@/catalog/stairs-catalog';
+import { catalogItemName, t } from '@/i18n';
 
 export interface StockCutMapItem {
   stockIndex: number;
@@ -144,7 +145,7 @@ function optimizeCut(pieces: CutPiece[], stockLengthMm: number, kerfMm: number, 
               const piece = pool.get(length)?.shift();
               return piece
                 ? { length, name: piece.name, tubeId: piece.id }
-                : { length, name: `Деталь ${length} мм`, tubeId: '' };
+                : { length, name: t('cutting.part_fallback', { length }), tubeId: '' };
             });
           bars.push({ parts, remainLength: item.remain?.total?.length ?? 0 });
         }
@@ -196,7 +197,7 @@ function splitLongPieces(pieces: CutPiece[], stockLengthMm: number): { pieces: C
     let rest = piece.length;
     for (let k = 1; k <= parts; k++) {
       const len = Math.min(rest, stockLengthMm);
-      result.push({ id: piece.id, name: `${piece.name} (часть ${k}/${parts})`, length: len });
+      result.push({ id: piece.id, name: t('cutting.part_split', { name: piece.name, part: k, total: parts }), length: len });
       rest -= len;
     }
   });
@@ -251,9 +252,9 @@ export function calculateBoardCutting(layout: StairLayoutResult, selection: Cata
   const { tread, cladding } = selection;
   const boardPieces = layout.parts.boards.map(toPiece);
   return {
-    treads: cheapestSection('treads', `Ступени ${tread.name}`, layout.parts.treads.map(toPiece), tread.stockLengthsMm, tread.pricePerMeter, tread.thicknessMm),
+    treads: cheapestSection('treads', t('cutting.treads_section', { name: catalogItemName('tread', tread.id, tread.name) }), layout.parts.treads.map(toPiece), tread.stockLengthsMm, tread.pricePerMeter, tread.thicknessMm),
     cladding: boardPieces.length > 0
-      ? cheapestSection('cladding', `Доска ${cladding.name}`, boardPieces, cladding.stockLengthsMm, cladding.pricePerMeter, cladding.thicknessMm)
+      ? cheapestSection('cladding', t('cutting.cladding_section', { name: catalogItemName('cladding', cladding.id, cladding.name) }), boardPieces, cladding.stockLengthsMm, cladding.pricePerMeter, cladding.thicknessMm)
       : null
   };
 }

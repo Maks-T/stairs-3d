@@ -15,40 +15,41 @@ import {
   type TextAnchor
 } from 'cad-blueprint';
 import { DEFAULT_DRAWING_SCALE, DRAW, PAPER } from './drawing-style';
+import { t } from '@/i18n';
 
-/** Слои чертежей лестницы. */
+/** Слои чертежей лестницы (имена — в текущей локали, читаются при построении документа). */
 export const L = {
-  outline: 'Контур',
-  thin: 'Тонкие',
-  tread: 'Ступени',
-  riser: 'Подступенки',
-  cutBoard: 'Сечение доски',
-  cutSteel: 'Сечение металла',
-  concrete: 'Бетон',
-  ground: 'Земля',
-  faintBeam: 'Балки условно',
-  hidden: 'Невидимые',
-  dimensions: 'Размеры',
-  levels: 'Отметки',
-  fasteners: 'Крепёж',
-  sectionMarks: 'Секущие',
-  notes: 'Надписи'
-} as const;
+  get outline(): string { return t('drawing.layer.outline'); },
+  get thin(): string { return t('drawing.layer.thin'); },
+  get tread(): string { return t('drawing.layer.tread'); },
+  get riser(): string { return t('drawing.layer.riser'); },
+  get cutBoard(): string { return t('drawing.layer.cut_board'); },
+  get cutSteel(): string { return t('drawing.layer.cut_steel'); },
+  get concrete(): string { return t('drawing.layer.concrete'); },
+  get ground(): string { return t('drawing.layer.ground'); },
+  get faintBeam(): string { return t('drawing.layer.faint_beam'); },
+  get hidden(): string { return t('drawing.layer.hidden'); },
+  get dimensions(): string { return t('drawing.layer.dimensions'); },
+  get levels(): string { return t('drawing.layer.levels'); },
+  get fasteners(): string { return t('drawing.layer.fasteners'); },
+  get sectionMarks(): string { return t('drawing.layer.section_marks'); },
+  get notes(): string { return t('drawing.layer.notes'); }
+};
 
 /** Блоки условных знаков (нарисованы в мм бумаги, вставляются с масштабом `a(1)`). */
 export const B = {
-  plus: 'Крепёж +',
-  cross: 'Крепёж ×',
-  levelMark: 'Отметка уровня',
-  sectionCut: 'Секущая плоскость'
-} as const;
+  get plus(): string { return t('drawing.block.plus'); },
+  get cross(): string { return t('drawing.block.cross'); },
+  get levelMark(): string { return t('drawing.block.level_mark'); },
+  get sectionCut(): string { return t('drawing.block.section_cut'); }
+};
 
 /** Текстовый и размерный стили. */
 export const S = {
   text: 'GOST',
-  dimText: 'Размеры',
-  dim: 'Лестница'
-} as const;
+  get dimText(): string { return t('drawing.style.dim_text'); },
+  get dim(): string { return t('drawing.style.dim'); }
+};
 
 export interface StairDrawingOptions {
   /** Масштаб чертежей (влияет на размер текста и стрелок относительно лестницы). По умолчанию 1:10. */
@@ -108,19 +109,19 @@ export class StairDrawing {
 
   private setupBlocks(): void {
     const b = this.doc.blocks;
-    b.define(B.plus, [line([-2.5, 0], [2.5, 0]), line([0, -2.5], [0, 2.5])], { description: 'Саморез по ступени' });
-    b.define(B.cross, [line([-1.9, -1.9], [1.9, 1.9]), line([-1.9, 1.9], [1.9, -1.9])], { description: 'Саморез у торцовки 45°' });
+    b.define(B.plus, [line([-2.5, 0], [2.5, 0]), line([0, -2.5], [0, 2.5])], { description: t('drawing.block.plus_desc') });
+    b.define(B.cross, [line([-1.9, -1.9], [1.9, 1.9]), line([-1.9, 1.9], [1.9, -1.9])], { description: t('drawing.block.cross_desc') });
     // Отметка уровня: треугольник остриём на линии уровня и полка над ним.
     b.define(B.levelMark, [
       polygon([[0, 0], [-1.5, 2.5], [1.5, 2.5]], { fill: 'solid', lineWeight: 0.18 }),
       line([-1.5, 2.5], [20, 2.5], { lineWeight: 0.25 })
-    ], { description: 'Отметка уровня (ГОСТ 21.101)' });
+    ], { description: t('drawing.block.level_mark_desc') });
     // Секущая плоскость: штрих вдоль +Y и стрелка взгляда, приходящая по +X к его началу.
     b.define(B.sectionCut, [
       line([0, -1.2], [0, 8], { lineWeight: 1 }),
       line([-10, 0], [-3, 0], { lineWeight: 0.35 }),
       polygon([[0, 0], [-3, 1], [-3, -1]], { fill: 'solid', lineWeight: 0.18 })
-    ], { description: 'Обозначение секущей плоскости (ГОСТ 2.305)' });
+    ], { description: t('drawing.block.section_cut_desc') });
   }
 
   // -------------------------------------------------------------------------------------------------------------------

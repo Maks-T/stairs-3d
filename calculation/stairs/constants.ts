@@ -1,3 +1,5 @@
+import { t } from '../../src/i18n';
+
 // СП 59.13330, СП 118.13330, СП 55.13330, ГОСТ 23120, СН 3.02.01, ТКП 45-3.02-318
 export const STAIRS_NORMS = {
   TARGET_STEP_HEIGHT: 150,
@@ -37,8 +39,9 @@ export const FASTENERS = {
   BOARD_EDGE_MM: 25,
   RESERVE_FACTOR: 1.1,
   PACKAGE_SIZE: 100,
-  TREAD_SPEC: '4.8×50 потай Torx со сверлом',
-  BOARD_SPEC: '4.2×32 потай Torx в цвет ДПК',
+  // спецификации крепежа — в текущей локали (fastener.* в src/i18n/locales)
+  get TREAD_SPEC(): string { return t('fastener.tread_spec'); },
+  get BOARD_SPEC(): string { return t('fastener.board_spec'); },
   TREAD_DRILL_MM: 4,
   BOARD_DRILL_MM: 3.5
 } as const;

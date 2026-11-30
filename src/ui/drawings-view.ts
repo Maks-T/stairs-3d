@@ -3,6 +3,7 @@ import type { CadDocument } from 'cad-blueprint';
 import { CadViewer } from 'cad-blueprint/viewer';
 import { DRAWING_VIEWS, buildStairDrawings } from '@/drawings/stair-drawings';
 import type { DrawingViewType } from '@/drawings/types';
+import { t } from '@/i18n';
 
 const BUTTON_ZOOM_STEP = 1.25;
 const WHEEL_ZOOM_STEP = 1.06;
@@ -52,21 +53,21 @@ export class DrawingsView {
     this.zoomLabelEl = document.createElement('button');
     this.zoomLabelEl.type = 'button';
     this.zoomLabelEl.className = 'cad-btn cad-zoom-label';
-    this.zoomLabelEl.title = 'Вписать в окно';
+    this.zoomLabelEl.title = t('drawing.toolbar.fit');
     this.zoomLabelEl.addEventListener('click', () => this.viewer?.fitToView());
     zoomGroup.append(
-      this.createToolButton('−', 'Уменьшить', () => this.viewer?.zoomBy(1 / BUTTON_ZOOM_STEP)),
+      this.createToolButton('−', t('drawing.toolbar.zoom_out'), () => this.viewer?.zoomBy(1 / BUTTON_ZOOM_STEP)),
       this.zoomLabelEl,
-      this.createToolButton('+', 'Увеличить', () => this.viewer?.zoomBy(BUTTON_ZOOM_STEP))
+      this.createToolButton('+', t('drawing.toolbar.zoom_in'), () => this.viewer?.zoomBy(BUTTON_ZOOM_STEP))
     );
     toolbar.appendChild(zoomGroup);
 
     const exportGroup = document.createElement('div');
     exportGroup.className = 'cad-btn-group cad-export-group';
     exportGroup.append(
-      this.createToolButton('DXF', 'Скачать текущий вид в DXF (AutoCAD, nanoCAD, Компас, ЧПУ)', () => this.viewer?.downloadDxf(this.fileName())),
-      this.createToolButton('SVG', 'Скачать текущий вид в SVG (печать в масштабе)', () => this.viewer?.downloadSvg(this.fileName())),
-      this.createToolButton('VCAD', 'Скачать все чертежи лестницы (.vcad)', () => this.viewer?.downloadVcad(FILE_PREFIX))
+      this.createToolButton('DXF', t('drawing.toolbar.dxf'), () => this.viewer?.downloadDxf(this.fileName())),
+      this.createToolButton('SVG', t('drawing.toolbar.svg'), () => this.viewer?.downloadSvg(this.fileName())),
+      this.createToolButton('VCAD', t('drawing.toolbar.vcad'), () => this.viewer?.downloadVcad(FILE_PREFIX))
     );
     toolbar.appendChild(exportGroup);
 

@@ -4,6 +4,7 @@ import { DRAW, PAPER } from './drawing-style';
 import { planPoint } from './plan-geometry';
 import { getLevelSectionName } from './section-labels';
 import { L, type StairDrawing } from './stair-theme';
+import { t } from '@/i18n';
 
 const near = (p: number, q: number): boolean => Math.abs(p - q) < 1;
 
@@ -80,7 +81,11 @@ function levelEntities(d: StairDrawing, layout: StairLayoutResult, bl: LevelBloc
     out.push(
       d.note(
         [bl.minX, -bl.maxZ - a(PAPER.dimFirst + 8)],
-        `Диагонали 45° парами: отступ от вершины ${CORNER.DIAGONAL_OFFSET_MM} мм, зазор между ними ${(CORNER.DIAGONAL_OFFSET_MM * Math.SQRT2).toFixed(2)} мм, длина по оси ${len} мм`,
+        t('drawing.levels.diagonals_note', {
+          offset: CORNER.DIAGONAL_OFFSET_MM,
+          gap: (CORNER.DIAGONAL_OFFSET_MM * Math.SQRT2).toFixed(2),
+          length: len
+        }),
         { anchor: 'top-left', color: DRAW.dimText }
       )
     );
@@ -105,11 +110,11 @@ export function buildLevelsView(d: StairDrawing, layout: StairLayoutResult): Ent
         // верх яруса (стена, z = minZ) ставится на текущую строку листа
         target: [0, -bl.minZ],
         position: [0, top],
-        title: `Уровень ${bl.tier} (отм. +${elevation}), сечение ${getLevelSectionName(bl.tier)}`,
+        title: t('drawing.level_viewport', { tier: bl.tier, elevation, section: getLevelSectionName(bl.tier) }),
         layer: L.notes
       })
     );
     top -= bl.maxZ - bl.minZ + a(PAPER.dimFirst + 2 * PAPER.dimStep + (bl.hasDiagonals ? 14 : 4) + PAPER.title + 8);
   }
-  return d.withTitle(out, 'Схема горизонтальных каркасов по уровням');
+  return d.withTitle(out, t('drawing.title.levels'));
 }

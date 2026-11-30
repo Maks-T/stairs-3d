@@ -1,4 +1,3 @@
-
 import * as THREE from 'three';
 import type { BoxElement, StairLayoutResult } from '@calculation/stairs';
 import type { MaterialsManager } from '../materials-manager';
@@ -76,5 +75,3 @@ export class FrameBuilder {
     return frameGroup;
   }
 }
-
-

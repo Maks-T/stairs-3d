@@ -3,6 +3,8 @@ import { dimLinear, line, polygon, type Entity } from 'cad-blueprint';
 import { DRAW, PAPER } from './drawing-style';
 import { planBounds, planFaintBeams, planOverallDims, planPoint, planTreads } from './plan-geometry';
 import { L, type StairDrawing } from './stair-theme';
+import { getPlanSectionLetter, sectionName } from './section-labels';
+import { t } from '@/i18n';
 
 // План расположения стоек (сечение Б-Б).
 export function buildPlanView(d: StairDrawing, layout: StairLayoutResult): Entity[] {
@@ -63,10 +65,10 @@ export function buildPlanView(d: StairDrawing, layout: StairLayoutResult): Entit
     out.push(...symbol, d.note([b.minX + icon + a(3), y + icon / 2], label, { anchor: 'middle-left' }));
     y -= a(7);
   };
-  row([d.box(L.outline, b.minX, y, icon, icon)], `Стойка ${T}×${T} мм в сечении, ${cutPosts.length} шт.`);
-  if (upperPosts.length > 0) row([d.box(L.hidden, b.minX, y, icon, icon)], `Стойка верхних коробок (выше сечения), ${upperPosts.length} шт.`);
-  if (rails.length > 0) row([d.box(L.cutSteel, b.minX, y + icon * 0.15, icon, icon * 0.7, 'hatch')], 'Нижняя обвязка по земле');
-  row([line([b.minX, y + icon / 2], [b.minX + icon, y + icon / 2], { layer: L.faintBeam, color: DRAW.beamFaint })], 'Балки каркаса под настилом (условно)');
+  row([d.box(L.outline, b.minX, y, icon, icon)], t('drawing.plan.post_cut', { size: T, count: cutPosts.length }));
+  if (upperPosts.length > 0) row([d.box(L.hidden, b.minX, y, icon, icon)], t('drawing.plan.post_upper', { count: upperPosts.length }));
+  if (rails.length > 0) row([d.box(L.cutSteel, b.minX, y + icon * 0.15, icon, icon * 0.7, 'hatch')], t('drawing.plan.base_rail'));
+  row([line([b.minX, y + icon / 2], [b.minX + icon, y + icon / 2], { layer: L.faintBeam, color: DRAW.beamFaint })], t('drawing.plan.faint_beams'));
 
-  return d.withTitle(out.filter((e): e is Entity => e !== null), 'План расположения стоек (сечение Б-Б)');
+  return d.withTitle(out.filter((e): e is Entity => e !== null), t('drawing.title.plan', { section: sectionName(getPlanSectionLetter()) }));
 }

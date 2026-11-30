@@ -3,6 +3,7 @@ import type { Entity } from 'cad-blueprint';
 import { DRAW, PAPER } from './drawing-style';
 import { planBounds, planFaintBeams, planOverallDims, planTreads } from './plan-geometry';
 import type { StairDrawing } from './stair-theme';
+import { t } from '@/i18n';
 
 // Схема точек крепления ступеней (вид сверху).
 export function buildFastenersView(d: StairDrawing, layout: StairLayoutResult): Entity[] {
@@ -27,22 +28,31 @@ export function buildFastenersView(d: StairDrawing, layout: StairLayoutResult): 
   const textX = x + a(6);
   out.push(
     d.fastener('plus', [x + a(2.5), y]),
-    d.note([textX, y], `Саморез ${FASTENERS.TREAD_SPEC}: ${FASTENERS.TREAD_FROM_NOSE_MM} мм от носика и ${FASTENERS.TREAD_FROM_BACK_MM} мм от заднего края ступени, на осях поперечин`, { anchor: 'middle-left' })
+    d.note([textX, y], t('drawing.fasteners.legend_tread', {
+      spec: t('fastener.tread_spec'),
+      fromNose: FASTENERS.TREAD_FROM_NOSE_MM,
+      fromBack: FASTENERS.TREAD_FROM_BACK_MM
+    }), { anchor: 'middle-left' })
   );
   y -= a(7);
   out.push(
     d.fastener('cross', [x + a(2.5), y]),
-    d.note([textX, y], `То же у торцовки 45°: ${CORNER.SCREW_MITER_OFFSET_MM} мм от линии шва`, { anchor: 'middle-left' })
+    d.note([textX, y], t('drawing.fasteners.legend_miter', { offset: CORNER.SCREW_MITER_OFFSET_MM }), { anchor: 'middle-left' })
   );
   y -= a(8);
   out.push(
     d.note(
       [x, y],
-      `Ступени: ${treadsCount} шт. Подступенки: ${risersCount} шт., боковая зашивка: ${sideCladdingCount} шт. ` +
-        `(${FASTENERS.BOARD_SPEC}, по 2 на стойку, ${FASTENERS.BOARD_EDGE_MM} мм от краёв доски)`,
+      t('drawing.fasteners.legend_summary', {
+        treads: treadsCount,
+        risers: risersCount,
+        cladding: sideCladdingCount,
+        spec: t('fastener.board_spec'),
+        edge: FASTENERS.BOARD_EDGE_MM
+      }),
       { anchor: 'middle-left', color: DRAW.dimText }
     )
   );
 
-  return d.withTitle(out, 'Схема точек крепления ступеней');
+  return d.withTitle(out, t('drawing.title.fasteners'));
 }

@@ -1,14 +1,15 @@
 import { isBaseRail, isPost, tubeLengthMm } from './lib/plan-geometry';
 import type { BoxElement, CutPart, FormLayout, StairModule, StairParts } from './types';
+import { t as tr } from '../../src/i18n';
 
 const round = (v: number): number => Math.round(v);
 
 function tubeName(m: StairModule, tube: BoxElement, length: number): string {
-  if (isBaseRail(tube)) return `Нижняя обвязка ${length} мм`;
-  if (tube.polygonXZ) return `Диагональ ${length} мм`;
-  if (isPost(tube)) return `Стойка ${length} мм`;
-  if (length === round(m.clearSpan)) return `Перемычка ${length} мм`;
-  return `Балка ${length} мм`;
+  if (isBaseRail(tube)) return tr('part.base_rail', { length });
+  if (tube.polygonXZ) return tr('part.diagonal', { length });
+  if (isPost(tube)) return tr('part.post', { length });
+  if (length === round(m.clearSpan)) return tr('part.joist', { length });
+  return tr('part.beam', { length });
 }
 
 function part(id: string, name: string, lengthMm: number, angleLeftDeg = 0, angleRightDeg = 0): CutPart {
@@ -30,7 +31,7 @@ function claddingParts(cladding: BoxElement[]): CutPart[] {
     const lo = Math.min(...pieces.map((b) => (alongZ ? b.z - b.depth / 2 : b.x - b.width / 2)));
     const hi = Math.max(...pieces.map((b) => (alongZ ? b.z + b.depth / 2 : b.x + b.width / 2)));
     const length = round(hi - lo);
-    return part(id, `Боковая доска ${length} мм`, length);
+    return part(id, tr('part.side_board', { length }), length);
   });
 }
 
@@ -41,11 +42,11 @@ export function calcStairParts(m: StairModule, layout: FormLayout): StairParts {
   });
   const treads = layout.treads.map((t) => {
     const length = round(t.width);
-    return part(t.id, `Ступень ${length} мм`, length, t.cutAngleLeftDeg, t.cutAngleRightDeg);
+    return part(t.id, tr('part.tread', { length }), length, t.cutAngleLeftDeg, t.cutAngleRightDeg);
   });
   const boards = [
     ...claddingParts(layout.cladding),
-    ...layout.risers.map((r) => part(r.id, `Подступенок ${boardLength(r)} мм`, boardLength(r)))
+    ...layout.risers.map((r) => part(r.id, tr('part.riser', { length: boardLength(r) }), boardLength(r)))
   ];
   return { tubes, treads, boards };
 }

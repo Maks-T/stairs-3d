@@ -1,8 +1,8 @@
-
 import { Estimate } from 'estimate';
 import type { StairLayoutResult } from '@calculation/stairs';
 import type { CatalogSelection } from '@/catalog/stairs-catalog';
 import type { BoardCuttingResult, CuttingOptimizationResult } from '@/services/cutting-service';
+import { catalogItemName, t } from '@/i18n';
 
 export interface FlatEstimateRow {
   id: string;
@@ -27,21 +27,26 @@ export function buildStairsEstimate(
 
   const root = new Estimate({
     id: 'stair_root',
-    name: 'Лестница приставная Oliver Deck',
-    unit: 'компл.',
+    name: t('estimate.root'),
+    unit: t('unit.set'),
     count: 1
   });
 
   const deckGroup = root.add({
     id: 'group_decking',
-    name: 'Настил и ступени',
-    unit: 'компл.'
+    name: t('estimate.group.decking'),
+    unit: t('unit.set')
   });
 
   deckGroup.add({
     id: 'item_treads',
-    name: `${tread.name}, ${tread.thicknessMm}×${tread.depthMm} мм (доска ${treadBoards.stockLengthMm / 1000} м)`,
-    unit: 'шт',
+    name: t('estimate.item.treads', {
+      name: catalogItemName('tread', tread.id, tread.name),
+      thickness: tread.thicknessMm,
+      depth: tread.depthMm,
+      stockM: treadBoards.stockLengthMm / 1000
+    }),
+    unit: t('unit.pcs'),
     count: treadBoards.boardsCount,
     value: Math.round((tread.pricePerMeter * treadBoards.stockLengthMm) / 1000)
   });
@@ -49,8 +54,8 @@ export function buildStairsEstimate(
   if (claddingBoards > 0) {
     deckGroup.add({
       id: 'item_cladding',
-      name: `Заборная доска ${cladding.name} мм (доска ${claddingStock / 1000} м)`,
-      unit: 'шт',
+      name: t('estimate.item.cladding', { name: catalogItemName('cladding', cladding.id, cladding.name), stockM: claddingStock / 1000 }),
+      unit: t('unit.pcs'),
       count: claddingBoards,
       value: Math.round((cladding.pricePerMeter * claddingStock) / 1000)
     });
@@ -58,28 +63,31 @@ export function buildStairsEstimate(
 
   const frameGroup = root.add({
     id: 'group_frame',
-    name: 'Металлокаркас',
-    unit: 'компл.'
+    name: t('estimate.group.frame'),
+    unit: t('unit.set')
   });
 
   frameGroup.add({
     id: 'item_pipes',
-    name: `Профильная ${profile.name.toLowerCase()} мм (хлыст ${profile.stockLengthMm / 1000} м)`,
-    unit: 'шт',
+    name: t('estimate.item.pipes', {
+      name: catalogItemName('profile', profile.id, profile.name).toLowerCase(),
+      stockM: profile.stockLengthMm / 1000
+    }),
+    unit: t('unit.pcs'),
     count: cuttingResult.pipeStocksCount,
     value: profile.pricePerStock
   });
 
   const hardwareGroup = root.add({
     id: 'group_hardware',
-    name: 'Крепеж и фурнитура',
-    unit: 'компл.'
+    name: t('estimate.group.hardware'),
+    unit: t('unit.set')
   });
 
   hardwareGroup.add({
     id: 'item_screws_treads',
-    name: `Саморезы для ДПК ${layout.fasteners.treads.spec} (уп. 100 шт)`,
-    unit: 'уп.',
+    name: t('estimate.item.screws_treads', { spec: t('fastener.tread_spec') }),
+    unit: t('unit.pack'),
     count: layout.fasteners.treads.boxesCount,
     value: 650
   });
@@ -87,8 +95,8 @@ export function buildStairsEstimate(
   if (layout.fasteners.risersAndCladding.countRaw > 0) {
     hardwareGroup.add({
       id: 'item_screws_cladding',
-      name: `Саморезы ${layout.fasteners.risersAndCladding.spec} (уп. 100 шт)`,
-      unit: 'уп.',
+      name: t('estimate.item.screws_cladding', { spec: t('fastener.board_spec') }),
+      unit: t('unit.pack'),
       count: layout.fasteners.risersAndCladding.boxesCount,
       value: 490
     });
@@ -96,8 +104,8 @@ export function buildStairsEstimate(
 
   hardwareGroup.add({
     id: 'item_brackets',
-    name: 'Монтажные уголки усиленные',
-    unit: 'шт',
+    name: t('estimate.item.brackets'),
+    unit: t('unit.pcs'),
     count: layout.stepCount * 4,
     value: 65
   });
@@ -130,5 +138,3 @@ export function buildStairsEstimate(
 
   return { root, rows, grandTotal };
 }
-
-

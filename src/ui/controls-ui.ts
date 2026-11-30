@@ -1,4 +1,3 @@
-
 import {
   createDockview,
   type AddPanelPositionOptions,
@@ -19,6 +18,7 @@ import {
 import { buildStairsEstimate, type FlatEstimateRow } from '@/services/estimate-service';
 import { DrawingsView } from '@/ui/drawings-view';
 import { STAIRS_CATALOG, checkCatalogSelection, type CatalogSelection } from '@/catalog/stairs-catalog';
+import { catalogItemName, formatPrice, t, type TranslationKey } from '@/i18n';
 
 const MIN_WIDTH = STAIRS_NORMS.MIN_STAIR_WIDTH;
 const MAX_WIDTH = STAIRS_NORMS.MAX_STAIR_WIDTH;
@@ -38,21 +38,21 @@ type PanelId =
 interface PanelDef {
   id: PanelId;
   component: string;
-  title: string;
+  titleKey: TranslationKey;
   // ширина ~30% окна
   sidebar?: boolean;
 }
 
 // порядок важен для привязки панелей
 const PANEL_DEFS: PanelDef[] = [
-  { id: 'panel_viewport', component: 'viewport', title: '3D Модель' },
-  { id: 'panel_drawings', component: 'drawings', title: 'Чертежи' },
-  { id: 'panel_params', component: 'params', title: 'Конструкция', sidebar: true },
-  { id: 'panel_materials', component: 'materials', title: 'Материалы' },
-  { id: 'panel_view', component: 'view', title: 'Вид' },
-  { id: 'panel_estimate', component: 'estimate', title: 'Смета' },
-  { id: 'panel_cutting', component: 'cutting', title: 'Раскрой' },
-  { id: 'panel_spec', component: 'specification', title: 'Спецификация' }
+  { id: 'panel_viewport', component: 'viewport', titleKey: 'panel.viewport' },
+  { id: 'panel_drawings', component: 'drawings', titleKey: 'panel.drawings' },
+  { id: 'panel_params', component: 'params', titleKey: 'panel.params', sidebar: true },
+  { id: 'panel_materials', component: 'materials', titleKey: 'panel.materials' },
+  { id: 'panel_view', component: 'view', titleKey: 'panel.view' },
+  { id: 'panel_estimate', component: 'estimate', titleKey: 'panel.estimate' },
+  { id: 'panel_cutting', component: 'cutting', titleKey: 'panel.cutting' },
+  { id: 'panel_spec', component: 'specification', titleKey: 'panel.spec' }
 ];
 
 export class ControlsUI {
@@ -182,7 +182,7 @@ export class ControlsUI {
     this.dockviewApi.addPanel({
       id: def.id,
       component: def.component,
-      title: def.title,
+      title: t(def.titleKey),
       position: this.getPanelPosition(id),
       ...(def.sidebar ? { initialWidth: Math.max(320, Math.round(rootWidth * 0.3)) } : {})
     });
@@ -215,7 +215,7 @@ export class ControlsUI {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'menu-trigger';
-    trigger.textContent = 'Окно';
+    trigger.textContent = t('menu.window');
     trigger.setAttribute('aria-haspopup', 'menu');
 
     const menu = document.createElement('div');
@@ -225,7 +225,7 @@ export class ControlsUI {
 
     const title = document.createElement('div');
     title.className = 'menu-label';
-    title.textContent = 'Панели';
+    title.textContent = t('menu.panels');
     menu.appendChild(title);
 
     PANEL_DEFS.forEach((def) => {
@@ -234,7 +234,7 @@ export class ControlsUI {
       item.className = 'menu-item';
       item.dataset.panelId = def.id;
       item.setAttribute('role', 'menuitemcheckbox');
-      item.innerHTML = `<span class="menu-check" aria-hidden="true"></span><span>${def.title}</span>`;
+      item.innerHTML = `<span class="menu-check" aria-hidden="true"></span><span>${t(def.titleKey)}</span>`;
       item.addEventListener('click', () => {
         if (this.dockviewApi.getPanel(def.id)) this.closePanel(def.id);
         else this.openPanel(def.id);
@@ -250,7 +250,7 @@ export class ControlsUI {
     reset.type = 'button';
     reset.className = 'menu-item';
     reset.setAttribute('role', 'menuitem');
-    reset.innerHTML = '<span class="menu-check" aria-hidden="true"></span><span>Сбросить раскладку</span>';
+    reset.innerHTML = `<span class="menu-check" aria-hidden="true"></span><span>${t('menu.reset_layout')}</span>`;
     reset.addEventListener('click', () => {
       this.resetLayout();
       this.toggleWindowMenu(false);
@@ -314,25 +314,25 @@ export class ControlsUI {
     el.className = 'cad-panel-content';
     el.innerHTML = `
       <div class="cad-group">
-        <label class="cad-label">Опора каркаса</label>
+        <label class="cad-label">${t('params.support_mode')}</label>
         <div class="cad-btn-group" id="p-support-group">
-          <button type="button" class="cad-btn" data-support="posts">На опорах</button>
-          <button type="button" class="cad-btn" data-support="concrete">На бетонном основании</button>
+          <button type="button" class="cad-btn" data-support="posts">${t('params.support.posts')}</button>
+          <button type="button" class="cad-btn" data-support="concrete">${t('params.support.concrete')}</button>
         </div>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Форма марша</label>
+        <label class="cad-label">${t('params.stair_type')}</label>
         <div class="cad-btn-group" id="p-stair-type-group">
-          <button type="button" class="cad-btn" data-type="straight">Прямая</button>
-          <button type="button" class="cad-btn" data-type="corner-left">С 1 углом слева</button>
-          <button type="button" class="cad-btn" data-type="corner-right">С 1 углом справа</button>
-          <button type="button" class="cad-btn" data-type="corner-double">С 2 углами</button>
+          <button type="button" class="cad-btn" data-type="straight">${t('params.stair_type.straight')}</button>
+          <button type="button" class="cad-btn" data-type="corner-left">${t('params.stair_type.corner_left')}</button>
+          <button type="button" class="cad-btn" data-type="corner-right">${t('params.stair_type.corner_right')}</button>
+          <button type="button" class="cad-btn" data-type="corner-double">${t('params.stair_type.corner_double')}</button>
         </div>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Ширина марша (W), мм</label>
+        <label class="cad-label">${t('params.width')}</label>
         <div class="cad-row">
           <input type="range" id="p-slider-width" min="${MIN_WIDTH}" max="${MAX_WIDTH}" step="50" value="${this.params.width}">
           <input type="number" id="p-input-width" class="cad-input-number" min="${MIN_WIDTH}" max="${MAX_WIDTH}" step="10" value="${this.params.width}">
@@ -340,7 +340,7 @@ export class ControlsUI {
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Высота крыльца (H), мм</label>
+        <label class="cad-label">${t('params.height')}</label>
         <div class="cad-row">
           <input type="range" id="p-slider-height" min="${MIN_HEIGHT}" max="${MAX_HEIGHT}" step="10" value="${this.params.height}">
           <input type="number" id="p-input-height" class="cad-input-number" min="${MIN_HEIGHT}" max="${MAX_HEIGHT}" step="5" value="${this.params.height}">
@@ -349,7 +349,7 @@ export class ControlsUI {
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Шаг опор (между осями), мм</label>
+        <label class="cad-label">${t('params.post_pitch')}</label>
         <div class="cad-row">
           <input type="range" id="p-slider-post" min="250" max="800" step="10" value="${this.params.postPitchMm}">
           <input type="number" id="p-input-post" class="cad-input-number" min="250" max="800" step="10" value="${this.params.postPitchMm}">
@@ -359,13 +359,13 @@ export class ControlsUI {
       <div id="p-spec-warnings" class="cad-warn" hidden></div>
 
       <div class="cad-group">
-        <label class="cad-label">Конструктивные элементы</label>
+        <label class="cad-label">${t('params.elements')}</label>
         <div class="cad-toggle-row">
-          <label for="check-risers">Вертикальные подступенки</label>
+          <label for="check-risers">${t('params.risers')}</label>
           <input type="checkbox" id="check-risers">
         </div>
         <div class="cad-toggle-row">
-          <label for="check-cladding">Боковая зашивка</label>
+          <label for="check-cladding">${t('params.side_cladding')}</label>
           <input type="checkbox" id="check-cladding">
         </div>
       </div>
@@ -426,22 +426,22 @@ export class ControlsUI {
   private createMaterialsView(): HTMLElement {
     const el = document.createElement('div');
     el.className = 'cad-panel-content';
-    const options = (items: Array<{ id: string; name: string }>): string =>
-      items.map((item) => `<option value="${item.id}">${item.name}</option>`).join('');
+    const options = (kind: 'profile' | 'tread' | 'cladding', items: Array<{ id: string; name: string }>): string =>
+      items.map((item) => `<option value="${item.id}">${catalogItemName(kind, item.id, item.name)}</option>`).join('');
     el.innerHTML = `
       <div class="cad-group">
-        <label class="cad-label">Ступень</label>
-        <select id="p-select-tread" class="cad-select">${options(STAIRS_CATALOG.treads)}</select>
+        <label class="cad-label">${t('materials.tread')}</label>
+        <select id="p-select-tread" class="cad-select">${options('tread', STAIRS_CATALOG.treads)}</select>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Доска подступенков и зашивки</label>
-        <select id="p-select-cladding" class="cad-select">${options(STAIRS_CATALOG.claddings)}</select>
+        <label class="cad-label">${t('materials.cladding')}</label>
+        <select id="p-select-cladding" class="cad-select">${options('cladding', STAIRS_CATALOG.claddings)}</select>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Профиль каркаса</label>
-        <select id="p-select-profile" class="cad-select">${options(STAIRS_CATALOG.profiles)}</select>
+        <label class="cad-label">${t('materials.profile')}</label>
+        <select id="p-select-profile" class="cad-select">${options('profile', STAIRS_CATALOG.profiles)}</select>
       </div>
     `;
 
@@ -467,30 +467,30 @@ export class ControlsUI {
 
     el.innerHTML = `
       <div class="cad-group">
-        <label class="cad-label">Режим отображения каркаса</label>
+        <label class="cad-label">${t('view.frame_mode')}</label>
         <div class="cad-btn-group" id="p-view-mode-group">
-          <button type="button" class="cad-btn" data-mode="solid">Сплошной</button>
-          <button type="button" class="cad-btn" data-mode="xray">Рентген (X-Ray)</button>
-          <button type="button" class="cad-btn" data-mode="frame">Только каркас</button>
+          <button type="button" class="cad-btn" data-mode="solid">${t('view.mode.solid')}</button>
+          <button type="button" class="cad-btn" data-mode="xray">${t('view.mode.xray')}</button>
+          <button type="button" class="cad-btn" data-mode="frame">${t('view.mode.frame')}</button>
         </div>
         <div class="cad-toggle-row">
-          <label for="check-fasteners">Точки крепления</label>
+          <label for="check-fasteners">${t('view.show_fasteners')}</label>
           <input type="checkbox" id="check-fasteners">
         </div>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Текстура ступеней</label>
+        <label class="cad-label">${t('view.texture')}</label>
         <select id="p-select-texture" class="cad-select">${textureOptionsHtml}</select>
       </div>
 
       <div class="cad-group">
-        <label class="cad-label">Окружение / Фон</label>
+        <label class="cad-label">${t('view.background')}</label>
         <select id="p-select-bg" class="cad-select">
-          <option value="white">Белый (нейтральный)</option>
-          <option value="park">Парк (куб)</option>
-          <option value="sky">Небо (куб)</option>
-          <option value="no">Без фона</option>
+          <option value="white">${t('view.bg.white')}</option>
+          <option value="park">${t('view.bg.park')}</option>
+          <option value="sky">${t('view.bg.sky')}</option>
+          <option value="no">${t('view.bg.no')}</option>
         </select>
       </div>
     `;
@@ -554,23 +554,23 @@ export class ControlsUI {
       <table class="cad-spec-table">
         <tbody>
           <tr>
-            <td id="spec-label-treads">Ступени ДПК</td>
+            <td id="spec-label-treads">${t('spec.treads_default')}</td>
             <td id="spec-treads">-</td>
           </tr>
           <tr>
-            <td id="spec-label-pipe">Труба каркаса</td>
-            <td id="spec-pipe">- м</td>
+            <td id="spec-label-pipe">${t('spec.pipe_default')}</td>
+            <td id="spec-pipe">- ${t('unit.m')}</td>
           </tr>
           <tr>
-            <td id="spec-label-cladding">Заборная доска</td>
-            <td id="spec-cladding-boards">- шт</td>
+            <td id="spec-label-cladding">${t('spec.cladding_default')}</td>
+            <td id="spec-cladding-boards">- ${t('unit.pcs')}</td>
           </tr>
           <tr>
-            <td>Крепеж (саморезы с запасом 10%)</td>
-            <td id="spec-hardware">- шт</td>
+            <td>${t('spec.hardware_label')}</td>
+            <td id="spec-hardware">- ${t('unit.pcs')}</td>
           </tr>
           <tr>
-            <td>Пролёты стоек в свету</td>
+            <td>${t('spec.spans_label')}</td>
             <td id="spec-spans">-</td>
           </tr>
         </tbody>
@@ -596,17 +596,17 @@ export class ControlsUI {
       <table class="cad-spec-table">
         <thead>
           <tr>
-            <th>Позиция</th>
-            <th>Кол-во</th>
-            <th>Цена</th>
-            <th>Сумма</th>
+            <th>${t('estimate.col.item')}</th>
+            <th>${t('estimate.col.qty')}</th>
+            <th>${t('estimate.col.price')}</th>
+            <th>${t('estimate.col.total')}</th>
           </tr>
         </thead>
         <tbody id="est-tbody"></tbody>
         <tfoot>
           <tr class="total-row">
-            <td colspan="3">Итого по смете:</td>
-            <td id="est-grand-total">0 ₽</td>
+            <td colspan="3">${t('estimate.grand_total')}</td>
+            <td id="est-grand-total">${formatPrice(0)}</td>
           </tr>
         </tfoot>
       </table>
@@ -623,7 +623,7 @@ export class ControlsUI {
     el.className = 'cad-panel-content';
     el.innerHTML = `
       <div id="cutting-summary" class="cad-badge" style="margin-bottom: 8px;">
-        Расчёт раскроя...
+        ${t('cutting.loading')}
       </div>
       <div id="cutting-selected" class="cut-selected" hidden></div>
       <div id="cutting-bars-list"></div>
@@ -677,30 +677,40 @@ export class ControlsUI {
     if (this.badgeStepInfo) {
       const plan = layout.stepPlan;
       const h = Math.round(layout.stepHeight * 10) / 10;
-      let text = `${layout.stepCount} ступ. по ${h} мм`;
+      let text = t('params.step_summary', { count: layout.stepCount, height: h });
       if (plan && plan.riserHeightMm > 0) {
-        const rip = plan.ripWidthMm > 0.5 ? `, срез доски ${Math.round(plan.ripWidthMm)} мм` : '';
-        text += ` · подступенок ${Math.round(plan.riserHeightMm)} мм из доски ${plan.boardWidthMm} мм${rip}`;
+        const rip = plan.ripWidthMm > 0.5 ? t('params.step_rip_suffix', { rip: Math.round(plan.ripWidthMm) }) : '';
+        text += t('params.step_riser_suffix', { riser: Math.round(plan.riserHeightMm), board: plan.boardWidthMm, rip });
       }
       this.badgeStepInfo.textContent = text;
     }
     if (this.specTreads) {
-      this.specTreads.textContent =
-        `${layout.stepCount} шт (${layout.totalWidth} мм), досок ${boardCutting.treads.boardsCount} × ${boardCutting.treads.stockLengthMm / 1000} м`;
+      this.specTreads.textContent = t('spec.treads_value', {
+        steps: layout.stepCount,
+        width: layout.totalWidth,
+        boards: boardCutting.treads.boardsCount,
+        stockM: boardCutting.treads.stockLengthMm / 1000
+      });
     }
     if (this.specPipe) {
-      this.specPipe.textContent = `${pipeCutting.pipeStocksCount} хлыстов (${layout.totalPipeLengthM} м)`;
+      this.specPipe.textContent = t('spec.pipe_value', { stocks: pipeCutting.pipeStocksCount, lengthM: layout.totalPipeLengthM });
     }
     if (this.specCladdingBoards) {
       const claddingBoards = boardCutting.cladding?.boardsCount ?? 0;
-      this.specCladdingBoards.textContent =
-        `${claddingBoards} шт (~${((claddingBoards * (boardCutting.cladding?.stockLengthMm ?? 3000)) / 1000).toFixed(1)} м)`;
+      this.specCladdingBoards.textContent = t('spec.cladding_value', {
+        boards: claddingBoards,
+        lengthM: ((claddingBoards * (boardCutting.cladding?.stockLengthMm ?? 3000)) / 1000).toFixed(1)
+      });
     }
     if (this.specHardware) {
-      this.specHardware.textContent = `${layout.fasteners.totalScrewsWithReserve} шт (${layout.fasteners.treads.countWithReserve} шт 4.8×50 + ${layout.fasteners.risersAndCladding.countWithReserve} шт 4.2×32)`;
+      this.specHardware.textContent = t('spec.hardware_value', {
+        total: layout.fasteners.totalScrewsWithReserve,
+        treads: layout.fasteners.treads.countWithReserve,
+        boards: layout.fasteners.risersAndCladding.countWithReserve
+      });
     }
     if (this.specSpans) {
-      this.specSpans.textContent = layout.spacing.spans.join(' | ') + ' мм';
+      this.specSpans.textContent = t('spec.spans_value', { spans: layout.spacing.spans.join(' | ') });
     }
 
     if (this.estimateTableBody) {
@@ -709,13 +719,13 @@ export class ControlsUI {
           <tr style="${row.isGroup ? 'font-weight: 600; background: #f9fafb;' : ''}">
             <td>${row.isGroup ? `${row.name}` : `&nbsp;&nbsp;• ${row.name}`}</td>
             <td>${row.isGroup ? '' : `${row.count} ${row.unit}`}</td>
-            <td>${row.isGroup ? '' : `${row.unitPrice.toLocaleString('ru-RU')} ₽`}</td>
-            <td>${row.totalPrice.toLocaleString('ru-RU')} ₽</td>
+            <td>${row.isGroup ? '' : formatPrice(row.unitPrice)}</td>
+            <td>${formatPrice(row.totalPrice)}</td>
           </tr>
         `)
         .join('');
 
-      this.estimateGrandTotal.textContent = `${estimate.grandTotal.toLocaleString('ru-RU')} ₽`;
+      this.estimateGrandTotal.textContent = formatPrice(estimate.grandTotal);
     }
 
     this.renderCutting(pipeCutting, boardCutting, selection);
@@ -724,16 +734,20 @@ export class ControlsUI {
     const { profile, tread, cladding: board } = selection;
 
     if (this.specLabelCladding) {
-      this.specLabelCladding.textContent = `Заборная доска ${board.name} мм`;
+      this.specLabelCladding.textContent = t('spec.cladding_label', { name: catalogItemName('cladding', board.id, board.name) });
     }
     if (this.labelCladdingToggle) {
-      this.labelCladdingToggle.textContent = `Боковая зашивка (доска ${board.widthMm} мм)`;
+      this.labelCladdingToggle.textContent = t('params.side_cladding_with_width', { width: board.widthMm });
     }
     if (this.specLabelTreads) {
-      this.specLabelTreads.textContent = `Ступени ${tread.name} (${tread.thicknessMm}×${tread.depthMm} мм)`;
+      this.specLabelTreads.textContent = t('spec.treads_label', {
+        name: catalogItemName('tread', tread.id, tread.name),
+        thickness: tread.thicknessMm,
+        depth: tread.depthMm
+      });
     }
     if (this.specLabelPipe) {
-      this.specLabelPipe.textContent = `${profile.name} мм (каркас)`;
+      this.specLabelPipe.textContent = t('spec.pipe_label', { name: catalogItemName('profile', profile.id, profile.name) });
     }
     if (this.specWarnings) {
       const warnings = [
@@ -768,8 +782,8 @@ export class ControlsUI {
       const node = found as HTMLElement;
       selectedInfo.hidden = false;
       selectedInfo.innerHTML =
-        `<span>Выбрано: <b>${node.dataset.name ?? ''}</b> · <code>${this.selectedTubeId}</code></span>` +
-        '<button type="button" class="cut-clear" data-cut-clear>Снять ✕</button>';
+        `<span>${t('cutting.selected', { name: node.dataset.name ?? '', id: this.selectedTubeId })}</span>` +
+        `<button type="button" class="cut-clear" data-cut-clear>${t('cutting.clear_selection')}</button>`;
     } else {
       selectedInfo.hidden = true;
       selectedInfo.innerHTML = '';
@@ -795,17 +809,21 @@ export class ControlsUI {
 
         const wastePct = (bar.remainLength / bar.stockLength) * 100;
         const wasteHtml = bar.remainLength > 0
-          ? `<div class="cut-segment waste" style="width: ${wastePct}%; flex-basis: ${wastePct}%;" title="Остаток: ${bar.remainLength} мм">${wastePct >= MIN_LABEL_PCT ? bar.remainLength : ''}</div>`
+          ? `<div class="cut-segment waste" style="width: ${wastePct}%; flex-basis: ${wastePct}%;" title="${t('cutting.remain_tooltip', { length: bar.remainLength })}">${wastePct >= MIN_LABEL_PCT ? bar.remainLength : ''}</div>`
           : '';
         const wasteChip = bar.remainLength > 0
-          ? `<span class="cut-chip waste" title="Остаток">ост. ${bar.remainLength}</span>`
+          ? `<span class="cut-chip waste" title="${t('cutting.remain_label')}">${t('cutting.remain_short', { length: bar.remainLength })}</span>`
           : '';
 
         return `
           <div class="cut-bar-container">
             <div class="cut-bar-header">
-              <span>${kind === 'pipe' ? 'Хлыст' : 'Доска'} #${bar.stockIndex} (${bar.stockLength} мм)</span>
-              <span>Остаток: ${bar.remainLength} мм (${bar.wastePercent}%)</span>
+              <span>${t('cutting.bar_header', {
+                kind: t(kind === 'pipe' ? 'cutting.bar_pipe' : 'cutting.bar_board'),
+                index: bar.stockIndex,
+                length: bar.stockLength
+              })}</span>
+              <span>${t('cutting.bar_remain', { length: bar.remainLength, percent: bar.wastePercent })}</span>
             </div>
             <div class="cut-bar-visual">
               ${segmentsHtml}
@@ -827,7 +845,8 @@ export class ControlsUI {
 
   private renderCutting(pipeCutting: CuttingOptimizationResult, boardCutting: BoardCuttingResult, selection: CatalogSelection): void {
     if (!this.cuttingContainer) return;
-    const { profile } = selection;
+    const { profile, cladding: claddingSpec } = selection;
+    const profileName = catalogItemName('profile', profile.id, profile.name);
     const summary = this.cuttingContainer.querySelector('#cutting-summary');
     const list = this.cuttingContainer.querySelector('#cutting-bars-list');
     const stockM = profile.stockLengthMm / 1000;
@@ -835,19 +854,39 @@ export class ControlsUI {
 
     if (summary) {
       summary.innerHTML =
-        `Закупка: ${profile.name} (${stockM} м) <b>${pipeCutting.pipeStocksCount} шт</b>` +
-        ` | ступени <b>${boardCutting.treads.boardsCount} шт</b>` +
-        (cladding ? ` | доска ${cladding.title.replace('Доска ', '')} <b>${cladding.boardsCount} шт</b>` : '');
+        t('cutting.summary_base', {
+          profile: profileName,
+          stockM,
+          pipes: pipeCutting.pipeStocksCount,
+          treads: boardCutting.treads.boardsCount
+        }) +
+        (cladding
+          ? t('cutting.summary_cladding', {
+              cladding: catalogItemName('cladding', claddingSpec.id, claddingSpec.name),
+              count: cladding.boardsCount
+            })
+          : '');
     }
 
     if (list) {
-      const pipeTitle =
-        `${profile.name} (${stockM} м): <b>${pipeCutting.pipeStocksCount} шт</b> | резов ${pipeCutting.totalCuts} | ` +
-        `отход ${pipeCutting.wastePercent}% (${pipeCutting.totalWasteM} м)`;
+      const pipeTitle = t('cutting.section_title', {
+        title: profileName,
+        stockM,
+        count: pipeCutting.pipeStocksCount,
+        cuts: pipeCutting.totalCuts,
+        wastePercent: pipeCutting.wastePercent,
+        wasteM: pipeCutting.totalWasteM
+      });
       const sectionTitle = (s: BoardCuttingResult['treads']): string =>
-        `${s.title} (${s.stockLengthMm / 1000} м): <b>${s.boardsCount} шт</b> | резов ${s.totalCuts} | ` +
-        `отход ${s.wastePercent}% (${s.totalWasteM} м)` +
-        (s.joints > 0 ? ` | <span class="cut-joint">стыков: ${s.joints}</span>` : '');
+        t('cutting.section_title', {
+          title: s.title,
+          stockM: s.stockLengthMm / 1000,
+          count: s.boardsCount,
+          cuts: s.totalCuts,
+          wastePercent: s.wastePercent,
+          wasteM: s.totalWasteM
+        }) +
+        (s.joints > 0 ? t('cutting.section_joints', { joints: s.joints }) : '');
 
       list.innerHTML =
         this.renderCutSection(pipeTitle, pipeCutting.cutMap, 'pipe') +

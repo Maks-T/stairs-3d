@@ -7,14 +7,17 @@ import { buildSectionView } from './section-view-builder';
 import { buildSideView } from './side-view-builder';
 import { StairDrawing, type StairDrawingOptions } from './stair-theme';
 import type { DrawingViewOption, DrawingViewType } from './types';
+import { getFrontSectionLetter, getPlanSectionLetter, sectionName } from './section-labels';
+import { t } from '@/i18n';
 
 /** Листы документа: id листа = вид в `DrawingsView`. */
 export const DRAWING_VIEWS: readonly DrawingViewOption[] = [
-  { id: 'side', title: 'Вид сбоку' },
-  { id: 'front', title: 'Разрез А-А' },
-  { id: 'plan', title: 'План стоек (Б-Б)' },
-  { id: 'levels', title: 'Каркасы по уровням' },
-  { id: 'fasteners', title: 'Точки крепления' }
+  // геттеры: подпись берётся в текущей локали при каждом обращении
+  { id: 'side', get title() { return t('drawing.view.side'); } },
+  { id: 'front', get title() { return t('drawing.view.front', { section: sectionName(getFrontSectionLetter()) }); } },
+  { id: 'plan', get title() { return t('drawing.view.plan', { section: sectionName(getPlanSectionLetter()) }); } },
+  { id: 'levels', get title() { return t('drawing.view.levels'); } },
+  { id: 'fasteners', get title() { return t('drawing.view.fasteners'); } }
 ];
 
 const BUILDERS: Record<DrawingViewType, (d: StairDrawing, layout: StairLayoutResult) => ReturnType<typeof buildSideView>> = {

@@ -2,7 +2,8 @@ import { STEP_NODE, type StairLayoutResult } from '@calculation/stairs';
 import { dimChain, dimLinear, line, polygon, type Entity, type Point2 } from 'cad-blueprint';
 import { PAPER } from './drawing-style';
 import { L, type StairDrawing } from './stair-theme';
-import { getLevelSectionLetter } from './section-labels';
+import { getFrontSectionLetter, getLevelSectionLetter, getPlanSectionLetter } from './section-labels';
+import { t } from '@/i18n';
 import { levelAxis } from './level-axis';
 
 // Вид сбоку. Начало координат — передний нижний угол марша, X — вглубь, Y — вверх.
@@ -26,7 +27,7 @@ export function buildSideView(d: StairDrawing, layout: StairLayoutResult): Entit
     }
     outline.push([tierStartX(1) + M - T, 0]);
     out.push(polygon(outline, { layer: L.concrete, fill: 'hatch' }));
-    out.push(d.note([tierStartX(1) / 2 + M / 2, beamBottom(1) / 2], 'Бетон', { height: 3.5, anchor: 'middle-center' }));
+    out.push(d.note([tierStartX(1) / 2 + M / 2, beamBottom(1) / 2], t('drawing.concrete'), { height: 3.5, anchor: 'middle-center' }));
     for (let level = 1; level <= stepCount; level++) {
       out.push(post(tierStartX(level) + M - T, beamBottom(level), level === 1 ? T : beamBottom(level - 1)));
     }
@@ -93,7 +94,8 @@ export function buildSideView(d: StairDrawing, layout: StairLayoutResult): Entit
   }
 
   // разрез А-А
-  out.push(...d.sectionCut([0, topY + a(14)], 'right', 'А', -1), ...d.sectionCut([0, -a(9)], 'right', 'А', 1));
+  const front = getFrontSectionLetter();
+  out.push(...d.sectionCut([0, topY + a(14)], 'right', front, -1), ...d.sectionCut([0, -a(9)], 'right', front, 1));
 
   // секущие плоскости ярусов и Б-Б
   const beamMid = (level: number): number => level * stepHeight - m.treadThickness - T / 2;
@@ -102,9 +104,8 @@ export function buildSideView(d: StairDrawing, layout: StairLayoutResult): Entit
   for (let level = stepCount; level >= 1; level--) {
     cuts.push({ label: getLevelSectionLetter(level), y: beamMid(level), rightX: (stepCount - level) * M + m.treadDepth + a(16) });
   }
-  cuts.push({ label: 'Б', y: Math.min(30, beamBottom(1) / 2), rightX: totalDepth + a(4) });
+  cuts.push({ label: getPlanSectionLetter(), y: Math.min(30, beamBottom(1) / 2), rightX: totalDepth + a(4) });
   for (const c of cuts) out.push(...d.sectionCut([leftX, c.y], 'down', c.label, -1), ...d.sectionCut([c.rightX, c.y], 'down', c.label, 1));
 
-  return d.withTitle(out.filter((e): e is Entity => e !== null), 'Вид сбоку');
+  return d.withTitle(out.filter((e): e is Entity => e !== null), t('drawing.title.side'));
 }
-
